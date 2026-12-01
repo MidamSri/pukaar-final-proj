@@ -153,8 +153,10 @@
         "Handles calling customers, logging sales by voice, price changes, sold-out items, translation, and daily sales reports."
       ],
       view: "viewIntro",
+      vendorCue: 'Say out loud: "Namaste Pukar, main Govindpuri mein apna thela laga raha hoon — shuru karein?"',
+      buttonLabel: "▶ I SPOKE — PUKAR ANSWERS",
       primaryClip: "audio/scene1_intro.mp3",
-      script: "Meet Ramesh in Govindpuri. He cannot type into spreadsheets while weighing produce in street traffic. PUKAR turns one photo of his cart and his own voice into a personal selling assistant.",
+      script: "नमस्ते! मैं पुकार हूँ — रेहड़ी-पटरी वालों का बोलकर चलने वाला सहायक। कोई टाइपिंग नहीं, बस अपने ठेले की एक फोटो खींचिए और अपनी आवाज़ में काम कीजिए।",
       actions: [
         { label: "Go to Cart Scanner →", style: "primary", run: () => goToSlide(1) }
       ],
@@ -166,15 +168,17 @@
       id: 1,
       crumb: "SLIDE 02 · PHOTO CART SCAN",
       title: "1-Photo Cart Onboarding",
-      subtitle: "The vendor uploads one photo of their cart. PUKAR scans and identifies every item and sets up the live board.",
+      subtitle: "You upload one photo of your cart and ask PUKAR to scan it — PUKAR identifies every item and sets up the board.",
       bullets: [
-        "Use the built-in cart illustration or drop any cart photo directly into the phone.",
-        "PUKAR scans the image and highlights Apples (₹40/kg), Bananas (₹30/doz), Tomatoes (₹25/kg), and Potatoes (₹20/kg).",
-        "Zero manual data entry — the vendor goes straight from photo to selling."
+        "Click 'Load & Scan Demo Cart' (or drop any cart image).",
+        "PUKAR scans and labels Apples (₹40/kg), Bananas (₹30/doz), Tomatoes (₹25/kg), and Potatoes (₹20/kg).",
+        "Zero typing — PUKAR replies aloud in Hindi once the scan completes."
       ],
       view: "viewScan",
+      vendorCue: 'Say out loud: "Yeh mere thele ki photo hai, dekho kya-kya saaman hai aur kya daam rakhein?"',
+      buttonLabel: "▶ SCAN & HEAR PUKAR ANSWER",
       primaryClip: "audio/scene2_scan.mp3",
-      script: "Photo scanned! I found fresh Apples at ₹40 per kilo, Bananas at ₹30 per dozen, Tomatoes at ₹25 per kilo, and Potatoes at ₹20 per kilo. Ready to call customers!",
+      script: "फोटो स्कैन हो गई! ताज़े सेब चालीस रुपये किलो, केले तीस रुपये दर्जन, टमाटर पच्चीस रुपये किलो और आलू बीस रुपये किलो दिख रहे हैं। क्या ग्राहकों को बुलाना शुरू करूँ?",
       actions: [
         { label: "📷 Load & Scan Demo Cart", style: "primary", run: () => triggerDemoCartScan() },
         { label: "Upload Custom Image", style: "", run: () => document.getElementById("cartImageInput").click() }
@@ -188,15 +192,17 @@
       id: 2,
       crumb: "SLIDE 03 · CALLING CUSTOMERS",
       title: "Auto-Pukar Customer Calling",
-      subtitle: "Once scanned, PUKAR automatically starts shouting catchy vendor calls for all items currently in stock.",
+      subtitle: "Tell PUKAR to start calling customers — PUKAR shouts catchy street calls for all in-stock items.",
       bullets: [
-        "Loops through in-stock items: e.g. 'Taaze seb ₹40 kilo!'",
-        "Speaks in the vendor's selected regional language (switch HI / TE / BN / PA on the left).",
-        "Vendor stays hands-free while PUKAR attracts passersby."
+        "Say 'Haan, grahakon ko bulana shuru karo' and click the button.",
+        "PUKAR shouts in Hindi (or switch to Telugu/Bengali/Punjabi on the left).",
+        "You stay hands-free while PUKAR keeps calling passersby."
       ],
       view: "viewCart",
+      vendorCue: 'Say out loud: "Haan Pukar, grahakon ko bulana shuru karo!"',
+      buttonLabel: "▶ I SPOKE — PUKAR STARTS SHOUTING",
       primaryClip: "audio/scene3_shout.mp3",
-      script: "Taaze seb ₹40 kilo! Meethe taaze seb le lo, ₹40 kilo! Taaze kele ₹30 darjan!",
+      script: "ताज़े सेब चालीस रुपये किलो! मीठे ताज़े सेब ले लो, चालीस रुपये किलो! ताज़े केले तीस रुपये दर्जन!",
       actions: [
         { label: "🔊 Start / Restart Shouting", style: "primary", run: () => startShouting() },
         { label: "⏸ Pause Calling", style: "", run: () => stopShouting("Paused by vendor.") }
@@ -211,18 +217,19 @@
       id: 3,
       crumb: "SLIDE 04 · REGIONAL SALE INTERRUPT",
       title: "Interrupt to Log a Sale",
-      subtitle: "The vendor interrupts PUKAR mid-call in their regional language to log a purchase, then chooses to resume calling.",
+      subtitle: "While PUKAR is shouting, interrupt it in your regional language to record a sale — then tell it to resume shouting.",
       bullets: [
-        "Example: 'Mr. A bought 2 kg of apple, which is ₹80' spoken in Hindi, Telugu, Bengali, or Punjabi.",
-        "PUKAR pauses shouting, deducts 2 kg from Apple stock, and adds ₹80 to today's total.",
-        "Vendor taps or says 'Keep Shouting' to resume calling customers immediately."
+        "Tap the big mic (or say your line out loud): 'Bhaiya, Mr. A ne 2 kilo seb liye, ₹80.'",
+        "Click the button — PUKAR pauses shouting, deducts 2 kg Apples, adds ₹80, and replies in Hindi.",
+        "Then say 'Keep shouting!' and click Resume."
       ],
       view: "viewCart",
-      primaryClip: "audio/scene4_sale_vendor.mp3",
-      secondaryClip: "audio/scene4_sale_confirm.mp3",
-      script: "Vendor: 'Bhaiya, Mr. A ko 2 kilo seb diya, ₹80.' → PUKAR: 'Logged! Mr. A — 2 kg Apples (₹80). Ready to keep shouting?'",
+      vendorCue: 'Say out loud (Hindi/Telugu/Bengali/Punjabi): "Pukar, Mr. A ko 2 kilo seb diya, ₹80."',
+      buttonLabel: "▶ I SPOKE SALE — PUKAR ANSWERS",
+      primaryClip: "audio/scene4_sale_confirm.mp3",
+      script: "समझ गया! मिस्टर ए को दो किलो सेब, अस्सी रुपये दर्ज हो गए। क्या फिर से पुकार शुरू करूँ?",
       actions: [
-        { label: "🎙️ Interrupt: Mr. A bought 2 kg Apples (₹80)", style: "primary", run: () => logSale("apples", 2, "Mr. A") },
+        { label: "🎙️ Log Sale Only (2 kg Apples · ₹80)", style: "primary", run: () => logSale("apples", 2, "Mr. A") },
         { label: "🔊 Keep Shouting / Resume", style: "", run: () => startShouting() }
       ],
       onPlay: () => {
@@ -235,16 +242,17 @@
       id: 4,
       crumb: "SLIDE 05 · LIVE PRICE CHANGE",
       title: "Dynamic Price Interrupt",
-      subtitle: "The vendor can interrupt the shouting anytime to raise or lower prices — PUKAR adapts its calls immediately.",
+      subtitle: "Interrupt the shouting anytime to raise or lower prices — PUKAR updates the card and immediately shouts the new rate.",
       bullets: [
-        "Example: 'Increase the price of apple to ₹50 per kilo.'",
-        "PUKAR updates the Apple card (₹40 crossed out → ₹50/kg) so it's unmistakable visually.",
-        "Calling script immediately switches to shouting ₹50 per kilo."
+        "Say out loud: 'Pukar, seb ka daam badha kar 50 rupaye kilo kar do!'",
+        "Click the button — Apple card crosses out ₹40 and flips to ₹50/kg.",
+        "PUKAR immediately starts shouting ₹50 per kilo."
       ],
       view: "viewCart",
-      primaryClip: "audio/scene5_price_vendor.mp3",
-      secondaryClip: "audio/scene5_price_confirm.mp3",
-      script: "Vendor: 'Increase apple price to ₹50 per kilo.' → PUKAR: 'Updated! Apples are now ₹50 per kilo. Taaze seb ₹50 kilo!'",
+      vendorCue: 'Say out loud: "Pukar, seb ka daam badha kar ₹50 kilo kar do!"',
+      buttonLabel: "▶ I SPOKE PRICE — PUKAR ANSWERS",
+      primaryClip: "audio/scene5_price_confirm.mp3",
+      script: "ठीक है! सेब अब पचास रुपये किलो हैं। ताज़े सेब पचास रुपये किलो! मीठे सेब ले लो, पचास रुपये किलो!",
       actions: [
         { label: "⬆️ Raise Apples to ₹50/kg", style: "primary", run: () => changePrice("apples", 50) },
         { label: "⬇️ Decrease Apples to ₹35/kg", style: "", run: () => changePrice("apples", 35) }
@@ -259,15 +267,17 @@
       id: 5,
       crumb: "SLIDE 06 · SMART SOLD-OUT CANCELLATION",
       title: "Smart Out-of-Stock Awareness",
-      subtitle: "When an item sells out completely, PUKAR cancels it automatically and only shouts what is still left on the cart.",
+      subtitle: "Tell PUKAR the remaining apples sold out — PUKAR cancels apples from shouting and continues calling other items.",
       bullets: [
-        "Suppose the remaining Apples sell out (0 kg left).",
-        "PUKAR marks Apples with a clear 'KHATAM / SOLD OUT' stamp.",
-        "Calling rotation stops repeating Apples and continues shouting Bananas, Tomatoes, and Potatoes."
+        "Say out loud: 'Aakhiri 3 kilo seb bhi bik gaye, ab seb khatam!'",
+        "Click the button — Apples get stamped 'KHATAM · SOLD OUT' (0 kg left).",
+        "PUKAR stops calling Apples and shouts Bananas, Tomatoes, and Potatoes."
       ],
       view: "viewCart",
+      vendorCue: 'Say out loud: "Pukar, bache hue saare seb bik gaye — ab seb khatam!"',
+      buttonLabel: "▶ I SPOKE SOLD OUT — PUKAR ANSWERS",
       primaryClip: "audio/scene6_soldout.mp3",
-      script: "Apples are now sold out for today! Stopping apple calls — continuing with Bananas at ₹30, Tomatoes at ₹25, and Potatoes at ₹20!",
+      script: "सेब आज के लिए खत्म हो गए हैं! अब सेब की पुकार बंद। बाकी सामान सुनिए: ताज़े केले तीस रुपये दर्जन! ताज़े टमाटर पच्चीस रुपये किलो! और आलू बीस रुपये किलो!",
       actions: [
         { label: "🍎 Sell Remaining Apples (Mark Sold Out)", style: "primary", run: () => sellOutItem("apples") },
         { label: "🔊 Hear Remaining Cart Calls", style: "", run: () => startShouting() }
@@ -282,19 +292,20 @@
       id: 6,
       crumb: "SLIDE 07 · PERSONAL TRANSLATOR",
       title: "2-Way Customer Translator",
-      subtitle: "When a customer speaks a different language, PUKAR bridges the conversation so the vendor never loses a sale.",
+      subtitle: "A Telugu customer walks up and asks for apples. PUKAR translates to you in Hindi — you reply, and PUKAR translates back in Telugu!",
       bullets: [
-        "Customer asks for items in Telugu, Bengali, Punjabi, or English.",
-        "PUKAR translates aloud into the vendor's language and shows a clear price confirmation.",
-        "Vendor replies naturally and logs the translated sale in one tap."
+        "Step 1: Click 'Customer Speaks' — Customer asks in Telugu, PUKAR translates to Hindi for you.",
+        "Step 2: You reply aloud: 'Bata do ₹50 kilo hai, yeh lo 2 kilo — ₹100 hua!'",
+        "Step 3: Click 'Complete Translated Sale' — PUKAR speaks the reply back to the customer in Telugu!"
       ],
       view: "viewTranslator",
+      vendorCue: 'First click ▶ to hear the Telugu customer & Hindi translation. Then say: "Bata do ₹50 kilo hai, 2 kilo ke ₹100!" and click Complete Sale.',
+      buttonLabel: "▶ CUSTOMER SPEAKS (TE) → PUKAR TRANSLATES (HI)",
       primaryClip: "audio/scene7_translate_customer.mp3",
       secondaryClip: "audio/scene7_translate_vendor.mp3",
-      script: "Customer (Telugu): 'Ee apples entha? Rendu kilolu ivvandi.' → PUKAR (Hindi): 'Customer is asking the price and wants 2 kg.'",
+      script: "Customer (Telugu): 'ఈ ఆపిల్స్ ఎంత? రెండు కిలోలు ఇవ్వండి.' → PUKAR (Hindi): 'ग्राहक तेलुगु में पूछ रहे हैं कि सेब का दाम क्या है, और दो किलो मांग रहे हैं।'",
       actions: [
-        { label: "🌐 Play Customer → Vendor Translation", style: "primary", run: () => runTranslatorDemo() },
-        { label: "✅ Complete Translated Sale", style: "", run: () => completeTranslatedSale() }
+        { label: "✅ I Replied — PUKAR Speaks Telugu & Logs Sale", style: "primary", run: () => completeTranslatedSale() }
       ],
       onPlay: () => {
         ensureScanned();
@@ -306,17 +317,19 @@
       id: 7,
       crumb: "SLIDE 08 · EOD REPORT & SCALE",
       title: "End-of-Day Report & Expansion",
-      subtitle: "At closing time, the vendor asks for their sales summary — and sees how this scales beyond street carts.",
+      subtitle: "At closing time, ask PUKAR for your daily sales report — PUKAR answers in Hindi with your Govindpuri summary.",
       bullets: [
-        "Vendor asks: 'How were my sales today?'",
-        "PUKAR speaks a simple report: Total ₹ earned and 'In Govindpuri, the highest demand item today was Apples.'",
-        "Future growth: Starts ultra-simple for street vendors, and expands cleanly to normal retail shops & kirana counters."
+        "Say out loud: 'Pukar, aaj ka hisaab batao — sabse zyada kya bika?'",
+        "Click the button — PUKAR displays & speaks your total ₹ earned and top demand item (Apples in Govindpuri).",
+        "Built ultra-simple for street vendors first, ready to expand to normal retail shops."
       ],
       view: "viewReport",
+      vendorCue: 'Say out loud: "Pukar, aaj ki bikri ka hisaab batao — Govindpuri mein sabse zyada kya bika?"',
+      buttonLabel: "▶ I ASKED — PUKAR GIVES REPORT",
       primaryClip: "audio/scene8_eod_report.mp3",
-      script: "Today's total sales reached ₹330. In Govindpuri today, the highest demand item was Apples! Built first for street vendors, ready to expand to normal shops.",
+      script: "आज की कुल बिक्री तीन सौ सत्तर रुपये रही। गोविंदपुरी में आज सबसे ज़्यादा मांग सेब की रही। यह रेहड़ी वालों से शुरू होकर सामान्य दुकानों तक आसानी से बढ़ सकता है।",
       actions: [
-        { label: "📊 Generate Govindpuri EOD Report", style: "primary", run: () => openReportView() },
+        { label: "📊 Show EOD Report Only", style: "primary", run: () => openReportView() },
         { label: "↺ Restart Demo From Slide 01", style: "", run: () => resetDemo() }
       ],
       onPlay: () => {
@@ -335,6 +348,7 @@
     customerLang: "te",
     scanned: false,
     isShouting: false,
+    isListening: false,
     shoutIndex: 0,
     shoutTimer: null,
     inventory: createInitialInventory(),
@@ -386,6 +400,9 @@
     vfResumeRow: document.getElementById("vfResumeRow"),
     resumeShoutingBtn: document.getElementById("resumeShoutingBtn"),
     giantMicBtn: document.getElementById("giantMicBtn"),
+    micCircleIcon: document.getElementById("micCircleIcon"),
+    micBtnTitle: document.getElementById("micBtnTitle"),
+    micBtnSub: document.getElementById("micBtnSub"),
 
     customerLangSelect: document.getElementById("customerLangSelect"),
     custBubbleLabel: document.getElementById("custBubbleLabel"),
@@ -407,6 +424,7 @@
     pptTitle: document.getElementById("pptTitle"),
     pptSubtitle: document.getElementById("pptSubtitle"),
     pptBullets: document.getElementById("pptBullets"),
+    vendorCueText: document.getElementById("vendorCueText"),
     audioSlotFilename: document.getElementById("audioSlotFilename"),
     audioStatusPill: document.getElementById("audioStatusPill"),
     audioScriptBox: document.getElementById("audioScriptBox"),
@@ -725,6 +743,7 @@
     ensureScanned();
     el.vendorReplyBubble.classList.remove("hidden");
     const apple = state.inventory.find((i) => i.id === "apples");
+    const price = apple ? apple.price : 50;
     if (apple && apple.stock > 0) {
       const qty = Math.min(2, apple.stock);
       const amount = qty * apple.price;
@@ -739,6 +758,18 @@
       if (apple.stock === 0) handleItemSoldOut(apple);
     } else {
       logActivity("Translated inquiry answered (Apples sold out; offered Bananas)", "TRANSLATED");
+    }
+    const custLang = state.customerLang || "te";
+    const replyMap = {
+      te: `కిలో ${price} రూపాయలు, ఇదిగోండి రెండు కిలోలు — మొత్తం ${price * 2} రూపాయలు!`,
+      bn: `কেজি ${price} টাকা, এই নিন দুই কেজি — মোট ${price * 2} টাকা!`,
+      pa: `ਕਿਲੋ ${price} ਰੁਪਏ, ਆਹ ਲਓ ਦੋ ਕਿਲੋ — ਕੁੱਲ ${price * 2} ਰੁਪਏ!`,
+      en: `${price} rupees per kilo, here is 2 kilos — ${price * 2} rupees total!`
+    };
+    if (custLang === "te") {
+      playClipWithFallback("audio/scene7_translate_to_customer.mp3", replyMap.te, null, "te");
+    } else {
+      speakBrowserVoice(replyMap[custLang] || replyMap.te, custLang);
     }
   }
 
@@ -869,7 +900,7 @@
     }, 40);
   }
 
-  async function playClipWithFallback(clipPath, fallbackText, nextClipPath = null) {
+  async function playClipWithFallback(clipPath, fallbackText, nextClipPath = null, fallbackLang = "hi") {
     stopCurrentAudio();
     const src = state.attachedClips[clipPath] || clipPath;
 
@@ -880,10 +911,10 @@
       el.audioStatusPill.textContent = "PLAYING GEMINI CLIP";
       audio.onended = () => {
         if (nextClipPath) {
-          el.audioStatusPill.textContent = "PLAYING REPLY CLIP";
+          el.audioStatusPill.textContent = "PLAYING TRANSLATION";
           setTimeout(() => {
             if (state.activeAudio === audio || state.activeAudio === null) {
-              playClipWithFallback(nextClipPath, fallbackText, null);
+              playClipWithFallback(nextClipPath, fallbackText, null, fallbackLang);
             }
           }, 350);
         } else {
@@ -892,7 +923,7 @@
       };
     } catch (_err) {
       el.audioStatusPill.textContent = "BROWSER VOICE PREVIEW";
-      speakBrowserVoice(fallbackText, "en");
+      speakBrowserVoice(fallbackText, fallbackLang);
     }
   }
 
@@ -900,6 +931,7 @@
   // PPT Slide Controller
   // ---------------------------------------------------------------------------
   function goToSlide(index) {
+    resetMicButtonUI();
     const clamped = Math.max(0, Math.min(SLIDES.length - 1, index));
     state.currentSlide = clamped;
     const slide = SLIDES[clamped];
@@ -916,7 +948,9 @@
     el.pptSubtitle.textContent = slide.subtitle;
     el.pptBullets.innerHTML = slide.bullets.map((b) => `<li>${b}</li>`).join("");
 
-    // Audio card
+    // Audio & Vendor Cue card
+    el.vendorCueText.textContent = slide.vendorCue || "Speak your line, then click below.";
+    el.playGeminiClipBtn.textContent = slide.buttonLabel || "▶ I SPOKE — PUKAR ANSWERS";
     el.audioSlotFilename.textContent = slide.primaryClip;
     el.audioScriptBox.textContent = `"${slide.script}"`;
     el.audioStatusPill.textContent = state.attachedClips[slide.primaryClip]
@@ -961,6 +995,7 @@
   }
 
   function resetDemo() {
+    resetMicButtonUI();
     stopCurrentAudio();
     stopShouting('Tap "Load Cart Photo" to scan your items and start calling customers.');
     state.scanned = false;
@@ -1074,21 +1109,46 @@
 
   el.resumeShoutingBtn.addEventListener("click", () => startShouting());
 
-  // Giant mic button simulates listening + logging next realistic voice command
+  // Giant mic button: 2-tap Push-to-Talk (Tap 1 = Listen while you speak; Tap 2 = Update & PUKAR Answers)
+  function resetMicButtonUI() {
+    state.isListening = false;
+    el.giantMicBtn.classList.remove("listening");
+    el.micCircleIcon.textContent = "🎙️";
+    el.micBtnTitle.textContent = "TAP TO SPEAK TO PUKAR";
+    el.micBtnSub.textContent = "Tap once, speak as the vendor, tap again for PUKAR's reply";
+  }
+
   el.giantMicBtn.addEventListener("click", () => {
-    el.giantMicBtn.classList.add("listening");
-    stopShouting("Listening to vendor...");
-    setTimeout(() => {
-      el.giantMicBtn.classList.remove("listening");
-      const slide = SLIDES[state.currentSlide];
-      if (slide.id === 4) {
-        changePrice("apples", 50);
-      } else if (slide.id === 5) {
-        sellOutItem("apples");
-      } else {
-        logSale("apples", 2, "Mr. A");
-      }
-    }, 650);
+    const slide = SLIDES[state.currentSlide];
+    if (!state.isListening) {
+      state.isListening = true;
+      stopShouting("Listening to you...");
+      el.giantMicBtn.classList.add("listening");
+      el.micCircleIcon.textContent = "🔴";
+      el.micBtnTitle.textContent = "LISTENING... TAP WHEN DONE";
+      el.micBtnSub.textContent = "Speak your line now, then tap again so PUKAR answers";
+      el.vfTag.textContent = "LISTENING TO VENDOR";
+      el.vfText.textContent = slide.vendorCue || "Speak now, then tap again.";
+      el.vfResumeRow.classList.add("hidden");
+      return;
+    }
+
+    resetMicButtonUI();
+    if (slide.id === 2) {
+      startShouting();
+    } else if (slide.id === 4) {
+      changePrice("apples", 50, { suppressAudio: true });
+      playClipWithFallback("audio/scene5_price_confirm.mp3", SLIDES[4].script, null, "hi");
+    } else if (slide.id === 5) {
+      sellOutItem("apples", { suppressAudio: true });
+      playClipWithFallback("audio/scene6_soldout.mp3", SLIDES[5].script, null, "hi");
+    } else if (slide.id === 7) {
+      openReportView();
+      playClipWithFallback("audio/scene8_eod_report.mp3", SLIDES[7].script, null, "hi");
+    } else {
+      logSale("apples", 2, "Mr. A", { keepAudio: true });
+      playClipWithFallback("audio/scene4_sale_confirm.mp3", SLIDES[3].script, null, "hi");
+    }
   });
 
   // Translator events

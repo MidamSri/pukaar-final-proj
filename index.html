@@ -198,13 +198,13 @@
                   </div>
                 </div>
 
-                <!-- Giant Low-Literacy Mic Button -->
+                <!-- Giant Low-Literacy Mic Button (2-tap Push-to-Talk) -->
                 <div class="giant-mic-dock">
                   <button type="button" class="giant-mic-btn" id="giantMicBtn">
-                    <span class="mic-circle">🎙️</span>
+                    <span class="mic-circle" id="micCircleIcon">🎙️</span>
                     <span>
-                      <strong id="micBtnTitle">BOL / INTERRUPT PUKAR</strong>
-                      <small id="micBtnSub">Speak in Hindi, Telugu, Bengali or Punjabi</small>
+                      <strong id="micBtnTitle">TAP TO SPEAK TO PUKAR</strong>
+                      <small id="micBtnSub">Tap once, speak as the vendor, tap again for PUKAR's reply</small>
                     </span>
                   </button>
                 </div>
@@ -312,14 +312,19 @@
               <!-- Populated dynamically per slide -->
             </ul>
 
-            <!-- Gemini Voice Audio Slot Card -->
+            <!-- Conversation Cue + Gemini Voice Reply Card -->
             <div class="gemini-audio-card">
+              <div class="vendor-cue-box" id="vendorCueBox">
+                <span class="cue-kicker">1. YOU SAY LIVE (AS VENDOR)</span>
+                <p class="vendor-cue-text" id="vendorCueText">Speak your line out loud, then click the button below.</p>
+              </div>
+
               <div class="gemini-audio-head">
                 <div>
-                  <span class="audio-kicker">GEMINI VOICE CLIP</span>
+                  <span class="audio-kicker">2. PUKAR ANSWERS (GEMINI VOICE)</span>
                   <strong id="audioSlotFilename">audio/scene1_intro.mp3</strong>
                 </div>
-                <span class="audio-status-pill" id="audioStatusPill">READY (FALLBACK VOICE)</span>
+                <span class="audio-status-pill" id="audioStatusPill">GEMINI VOICE READY</span>
               </div>
 
               <div class="audio-script-box" id="audioScriptBox">
@@ -328,16 +333,16 @@
 
               <div class="audio-controls-row">
                 <button type="button" class="button-primary-large" id="playGeminiClipBtn">
-                  ▶ PLAY GEMINI VOICE &amp; SYNC
+                  ▶ I SPOKE — PUKAR ANSWERS
                 </button>
-                <label class="button-secondary attach-clip-btn" title="Test any local audio file immediately">
+                <label class="button-secondary attach-clip-btn" title="Attach another local audio file">
                   ATTACH CLIP
                   <input type="file" id="attachAudioInput" accept="audio/*" hidden>
                 </label>
               </div>
               <div class="audio-sub-row" id="secondaryAudioRow" style="display:none;">
                 <button type="button" class="button-secondary" id="playSecondaryClipBtn">
-                  ▶ PLAY REPLY CLIP
+                  ▶ PLAY TRANSLATION REPLY
                 </button>
                 <span id="secondaryClipName" class="secondary-clip-label"></span>
               </div>

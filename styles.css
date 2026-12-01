@@ -1297,6 +1297,31 @@ body.clean-view .phone-column {
   margin-bottom: 12px;
 }
 
+.vendor-cue-box {
+  background: #fff4cc;
+  border: 2px solid var(--blue);
+  border-left: 6px solid var(--blue);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.cue-kicker {
+  display: block;
+  font: 9px var(--mono);
+  font-weight: 700;
+  color: var(--coral);
+  letter-spacing: 0.8px;
+  margin-bottom: 4px;
+}
+
+.vendor-cue-text {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--blue);
+}
+
 .audio-controls-row {
   display: flex;
   align-items: center;
