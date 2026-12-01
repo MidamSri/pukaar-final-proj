@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Indian street vendor cart stocked with apples, bananas, tomatoes, and potatoes">
+  <defs>
+    <pattern id="bgGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#183f91" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="640" height="420" fill="#f7f5ef"/>
+  <rect width="640" height="420" fill="url(#bgGrid)"/>
+  <circle cx="530" cy="84" r="54" fill="#f4c94f" opacity="0.9"/>
+
+  <!-- Striped Cart Canopy -->
+  <path d="M74 102 Q320 18 566 102 L548 136 Q320 68 92 136 Z" fill="#f16a59" stroke="#183f91" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M126 95 Q320 35 514 95" fill="none" stroke="#f4c94f" stroke-width="7" stroke-linecap="round"/>
+  <line x1="112" y1="128" x2="112" y2="258" stroke="#6f412e" stroke-width="10"/>
+  <line x1="528" y1="128" x2="528" y2="258" stroke="#6f412e" stroke-width="10"/>
+
+  <!-- Wooden Cart Body -->
+  <path d="M68 250 L572 250 L544 334 L96 334 Z" fill="#a86344" stroke="#183f91" stroke-width="6" stroke-linejoin="round"/>
+  <line x1="82" y1="276" x2="558" y2="276" stroke="#d59467" stroke-width="6"/>
+  <line x1="90" y1="304" x2="550" y2="304" stroke="#d59467" stroke-width="6"/>
+
+  <!-- Cart Handles -->
+  <path d="M40 232 L72 250 M568 250 L602 232" stroke="#183f91" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Cart Wheels -->
+  <g stroke="#183f91" stroke-width="6">
+    <circle cx="165" cy="355" r="42" fill="#d78a55"/>
+    <circle cx="165" cy="355" r="10" fill="#183f91"/>
+    <line x1="165" y1="313" x2="165" y2="397"/>
+    <line x1="123" y1="355" x2="207" y2="355"/>
+    <line x1="136" y1="326" x2="194" y2="384"/>
+    <line x1="194" y1="326" x2="136" y2="384"/>
+
+    <circle cx="475" cy="355" r="42" fill="#d78a55"/>
+    <circle cx="475" cy="355" r="10" fill="#183f91"/>
+    <line x1="475" y1="313" x2="475" y2="397"/>
+    <line x1="433" y1="355" x2="517" y2="355"/>
+    <line x1="446" y1="326" x2="504" y2="384"/>
+    <line x1="504" y1="326" x2="446" y2="384"/>
+  </g>
+
+  <!-- 1. APPLES (Left Crate: x 92..198) -->
+  <rect x="92" y="216" width="106" height="34" rx="4" fill="#83cdb5" stroke="#183f91" stroke-width="4"/>
+  <g stroke="#183f91" stroke-width="3.5">
+    <circle cx="118" cy="208" r="16" fill="#e6493d"/>
+    <circle cx="146" cy="204" r="17" fill="#f16a59"/>
+    <circle cx="174" cy="208" r="16" fill="#e6493d"/>
+    <circle cx="132" cy="184" r="16" fill="#f16a59"/>
+    <circle cx="160" cy="184" r="16" fill="#e6493d"/>
+    <circle cx="146" cy="164" r="15" fill="#f16a59"/>
+  </g>
+  <!-- Apple leaves -->
+  <path d="M146 149 Q156 140 162 149 Q152 154 146 149Z" fill="#4cae86" stroke="#183f91" stroke-width="2"/>
+  <path d="M132 168 Q140 160 145 168" fill="none" stroke="#4cae86" stroke-width="3"/>
+
+  <!-- 2. BANANAS (Mid-Left Crate: x 212..318) -->
+  <rect x="212" y="216" width="106" height="34" rx="4" fill="#b8b4ed" stroke="#183f91" stroke-width="4"/>
+  <g stroke="#183f91" stroke-width="3.5" stroke-linecap="round">
+    <path d="M225 208 Q248 168 282 192 Q256 206 232 216 Z" fill="#f4c94f"/>
+    <path d="M242 204 Q268 158 302 184 Q274 202 250 214 Z" fill="#ffd95e"/>
+    <path d="M258 202 Q284 166 310 198 Q284 210 264 214 Z" fill="#f4c94f"/>
+    <path d="M236 184 Q264 148 294 172 Q266 186 244 196 Z" fill="#ffe175"/>
+  </g>
+
+  <!-- 3. TOMATOES (Mid-Right Crate: x 332..438) -->
+  <rect x="332" y="216" width="106" height="34" rx="4" fill="#f4c94f" stroke="#183f91" stroke-width="4"/>
+  <g stroke="#183f91" stroke-width="3.5">
+    <circle cx="356" cy="208" r="15" fill="#e23d2d"/>
+    <circle cx="385" cy="206" r="16" fill="#ff5442"/>
+    <circle cx="414" cy="208" r="15" fill="#e23d2d"/>
+    <circle cx="370" cy="186" r="15" fill="#ff5442"/>
+    <circle cx="400" cy="186" r="15" fill="#e23d2d"/>
+    <circle cx="385" cy="167" r="14" fill="#ff5442"/>
+  </g>
+  <path d="M380 155 L385 162 L391 155" fill="none" stroke="#2d7a4f" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- 4. POTATOES (Right Crate: x 452..552) -->
+  <rect x="452" y="216" width="100" height="34" rx="4" fill="#83cdb5" stroke="#183f91" stroke-width="4"/>
+  <g stroke="#183f91" stroke-width="3.5">
+    <ellipse cx="476" cy="208" rx="18" ry="13" fill="#d29c64"/>
+    <ellipse cx="506" cy="207" rx="19" ry="14" fill="#c58a50"/>
+    <ellipse cx="532" cy="209" rx="15" ry="12" fill="#d29c64"/>
+    <ellipse cx="490" cy="188" rx="17" ry="12" fill="#deb07a"/>
+    <ellipse cx="518" cy="188" rx="16" ry="12" fill="#c58a50"/>
+    <ellipse cx="503" cy="170" rx="15" ry="11" fill="#deb07a"/>
+  </g>
+
+  <!-- Subtle Signboard on Cart -->
+  <rect x="234" y="264" width="172" height="48" rx="4" fill="#f7f5ef" stroke="#183f91" stroke-width="4"/>
+  <text x="320" y="294" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="18" fill="#183f91" letter-spacing="1">FRESH CART</text>
+</svg>

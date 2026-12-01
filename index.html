@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183f91">
+  <title>PUKAR (पुकार) — Street Vendor Voice Assistant Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Left Navigation Sidebar: PPT Slide Index -->
+    <aside class="sidebar" aria-label="Demo Slide Navigation">
+      <a class="brand" href="#slide-1" id="brandHome" aria-label="PUKAR home">
+        <span class="brand-mark">P</span>
+        <span>PUKAR<span class="brand-dot">.</span></span>
+      </a>
+
+      <div class="side-label">DEMO SLIDES (PPT)</div>
+      <nav class="nav-list" id="slideNavList">
+        <button type="button" class="nav-item active" data-slide="0">
+          <span class="nav-icon">01</span> Overview &amp; Vision
+        </button>
+        <button type="button" class="nav-item" data-slide="1">
+          <span class="nav-icon">02</span> Photo Cart Scan
+        </button>
+        <button type="button" class="nav-item" data-slide="2">
+          <span class="nav-icon">03</span> Calling Customers
+        </button>
+        <button type="button" class="nav-item" data-slide="3">
+          <span class="nav-icon">04</span> Sale Interrupt
+        </button>
+        <button type="button" class="nav-item" data-slide="4">
+          <span class="nav-icon">05</span> Price Change
+        </button>
+        <button type="button" class="nav-item" data-slide="5">
+          <span class="nav-icon">06</span> Smart Sold-Out
+        </button>
+        <button type="button" class="nav-item" data-slide="6">
+          <span class="nav-icon">07</span> Translator Mode
+        </button>
+        <button type="button" class="nav-item" data-slide="7">
+          <span class="nav-icon">08</span> EOD Report &amp; Scale
+        </button>
+      </nav>
+
+      <div class="side-label side-label-gap">VENDOR LANGUAGE</div>
+      <div class="lang-sidebar-grid" id="sidebarLangGroup" role="group" aria-label="Regional language selector">
+        <button type="button" class="lang-pill active" data-lang="hi">हिंदी · HI</button>
+        <button type="button" class="lang-pill" data-lang="te">తెలుగు · TE</button>
+        <button type="button" class="lang-pill" data-lang="bn">বাংলা · BN</button>
+        <button type="button" class="lang-pill" data-lang="pa">ਪੰਜਾਬੀ · PA</button>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="side-sticker">
+          VOICE<br>FIRST<br>FOR ALL<span>✳</span>
+        </div>
+        <div class="sidebar-foot">
+          PUKAR COPILOT DEMO<br>GOVINDPURI · 2026
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Simulator Workspace -->
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">
+          <span>PUKAR COPILOT</span>
+          <b>/</b>
+          <span id="topSlideCrumb">SLIDE 01 · OVERVIEW &amp; VISION</span>
+        </div>
+        <div class="topbar-right">
+          <span class="live-dot" id="pukarLiveDot"></span>
+          <span id="pukarStatusLabel">STANDBY</span>
+          <button type="button" class="top-action-btn" id="togglePresenterBtn" title="Shortcut: H">CLEAN VIEW (H)</button>
+          <button type="button" class="top-action-btn" id="resetDemoBtn">RESET DEMO</button>
+        </div>
+      </header>
+
+      <!-- 2-Column Screen-Recording Simulator -->
+      <div class="simulator-stage" id="simulatorStage">
+        <!-- LEFT COLUMN: VENDOR PHONE SIMULATOR -->
+        <section class="phone-column" aria-label="Vendor Mobile App Simulator">
+          <div class="phone-frame">
+            <div class="phone-notch">
+              <span class="notch-cam"></span>
+              <span class="notch-speaker"></span>
+            </div>
+
+            <!-- Phone App Header -->
+            <div class="phone-header">
+              <div class="vendor-badge">
+                <span class="vendor-avatar">🧺</span>
+                <div>
+                  <strong id="phoneVendorLocation">Govindpuri Cart</strong>
+                  <small id="phoneVendorLangTag">हिंदी मोड · Voice First</small>
+                </div>
+              </div>
+              <div class="cash-pill">
+                <span>TODAY</span>
+                <strong id="totalEarningsValue">₹0</strong>
+              </div>
+            </div>
+
+            <!-- Live Calling / Pukar Broadcast Strip -->
+            <div class="pukar-broadcast" id="pukarBroadcast">
+              <div class="broadcast-top">
+                <span class="on-air-badge" id="onAirBadge">● PAUSED</span>
+                <div class="sound-bars" id="soundBars" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <button type="button" class="broadcast-toggle-btn" id="phoneShoutToggleBtn">START PUKAR</button>
+              </div>
+              <p class="broadcast-quote" id="broadcastQuote">
+                Tap "Load Cart Photo" to scan your items and start calling customers.
+              </p>
+            </div>
+
+            <!-- Phone Inner Screen Views -->
+            <div class="phone-body">
+              <!-- VIEW 1: Intro Splash -->
+              <div class="phone-view active" id="viewIntro">
+                <div class="intro-splash">
+                  <div class="intro-kicker">✳ VOICE-FIRST ASSISTANT</div>
+                  <h2>PUKAR<br><em>COPILOT</em></h2>
+                  <p>No typing. No English menus. Just 1 photo of your cart and your own voice.</p>
+                  <div class="intro-cart-preview">
+                    <img src="assets/demo-cart.svg" alt="Illustrated street vendor fruit and vegetable cart">
+                  </div>
+                  <div class="intro-steps-strip">
+                    <span>1. PHOTO</span>
+                    <span>2. CALL</span>
+                    <span>3. SELL</span>
+                    <span>4. REPORT</span>
+                  </div>
+                  <button type="button" class="phone-cta-btn" id="introStartBtn">OPEN CART SCANNER →</button>
+                </div>
+              </div>
+
+              <!-- VIEW 2: Photo Upload & AI Scan -->
+              <div class="phone-view" id="viewScan">
+                <div class="scan-card-wrap">
+                  <div class="scan-dropzone" id="scanDropzone" tabindex="0" role="button" aria-label="Upload cart image or use demo illustration">
+                    <input type="file" id="cartImageInput" accept="image/*" hidden>
+                    <div class="scan-empty" id="scanEmptyState">
+                      <span class="scan-cam-icon">📷</span>
+                      <strong>UPLOAD CART PHOTO</strong>
+                      <p>Drop a photo of your items or use the demo cart illustration.</p>
+                      <div class="scan-btn-row">
+                        <button type="button" class="phone-cta-btn" id="useDemoCartBtn">USE DEMO CART ILLUSTRATION</button>
+                        <button type="button" class="phone-sec-btn" id="browseCartImageBtn">CHOOSE IMAGE</button>
+                      </div>
+                    </div>
+
+                    <div class="scan-preview-box hidden" id="scanPreviewBox">
+                      <img id="cartPreviewImg" src="assets/demo-cart.svg" alt="Scanned cart preview">
+                      <div class="scan-laser" id="scanLaser"></div>
+                      <div class="bbox-layer" id="bboxLayer">
+                        <div class="bbox bbox-apple" data-item="apples"><span>🍎 Apples · ₹40/kg</span></div>
+                        <div class="bbox bbox-banana" data-item="bananas"><span>🍌 Bananas · ₹30/doz</span></div>
+                        <div class="bbox bbox-tomato" data-item="tomatoes"><span>🍅 Tomatoes · ₹25/kg</span></div>
+                        <div class="bbox bbox-potato" data-item="potatoes"><span>🥔 Potatoes · ₹20/kg</span></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="scan-result-strip" id="scanResultStrip">
+                    <span id="scanStatusText">Waiting for cart photo...</span>
+                    <button type="button" class="phone-cta-btn hidden" id="goToLiveCartBtn">START CALLING →</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- VIEW 3: Live Cart Inventory + Shouting + Interrupts -->
+              <div class="phone-view" id="viewCart">
+                <div class="cart-summary-bar">
+                  <span>IN STOCK: <strong id="inStockCount">4 / 4</strong></span>
+                  <span>SOLD: <strong id="totalUnitsSold">0</strong></span>
+                </div>
+
+                <div class="vendor-items-grid" id="vendorItemsGrid">
+                  <!-- Populated dynamically by app.js -->
+                </div>
+
+                <!-- Voice Interrupt / Transcript Toast -->
+                <div class="voice-feedback-box" id="voiceFeedbackBox">
+                  <div class="voice-feedback-head">
+                    <span class="vf-tag" id="vfTag">ASSISTANT READY</span>
+                    <span class="vf-lang" id="vfLang">हिंदी</span>
+                  </div>
+                  <p class="vf-text" id="vfText">Tap the big mic button anytime to log a sale or change a price.</p>
+                  <div class="vf-actions hidden" id="vfResumeRow">
+                    <button type="button" class="phone-cta-btn" id="resumeShoutingBtn">🔊 KEEP SHOUTING / RESUME</button>
+                  </div>
+                </div>
+
+                <!-- Giant Low-Literacy Mic Button -->
+                <div class="giant-mic-dock">
+                  <button type="button" class="giant-mic-btn" id="giantMicBtn">
+                    <span class="mic-circle">🎙️</span>
+                    <span>
+                      <strong id="micBtnTitle">BOL / INTERRUPT PUKAR</strong>
+                      <small id="micBtnSub">Speak in Hindi, Telugu, Bengali or Punjabi</small>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- VIEW 4: Personal Translator -->
+              <div class="phone-view" id="viewTranslator">
+                <div class="translator-header">
+                  <div>
+                    <strong>LIVE TRANSLATOR</strong>
+                    <small>Customer ↔ Vendor Bridge</small>
+                  </div>
+                  <div class="translator-langs">
+                    <select id="customerLangSelect" aria-label="Customer language">
+                      <option value="te">Customer: తెలుగు (Telugu)</option>
+                      <option value="bn">Customer: বাংলা (Bengali)</option>
+                      <option value="pa">Customer: ਪੰਜਾਬੀ (Punjabi)</option>
+                      <option value="en">Customer: English</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="chat-thread" id="translatorThread">
+                  <div class="chat-bubble customer-bubble">
+                    <span class="bubble-label" id="custBubbleLabel">CUSTOMER (తెలుగు)</span>
+                    <p id="custBubbleText">ఈ ఆపిల్స్ ఎంత? రెండు కిలోలు ఇవ్వండి.</p>
+                    <small class="bubble-sub" id="custBubbleGloss">"How much are these apples? Please give 2 kilos."</small>
+                  </div>
+                  <div class="chat-bubble pukar-bubble">
+                    <span class="bubble-label" id="vendorBubbleLabel">PUKAR → VENDOR (हिंदी)</span>
+                    <p id="vendorBubbleText">ग्राहक पूछ रहे हैं सेब का दाम क्या है, और 2 किलो मांग रहे हैं।</p>
+                  </div>
+                  <div class="chat-bubble vendor-reply-bubble hidden" id="vendorReplyBubble">
+                    <span class="bubble-label">VENDOR → CUSTOMER</span>
+                    <p id="vendorReplyText">₹50 kilo hai, yeh lijiye 2 kilo — ₹100 hua!</p>
+                  </div>
+                </div>
+
+                <div class="translator-deal-card">
+                  <div>
+                    <span>QUICK TRANSLATED SALE</span>
+                    <strong id="translatorDealTotal">2 kg Apples · ₹100</strong>
+                  </div>
+                  <button type="button" class="phone-cta-btn" id="completeTranslatedSaleBtn">CONFIRM &amp; SPEAK</button>
+                </div>
+              </div>
+
+              <!-- VIEW 5: End-of-Day Sales Report + Expansion -->
+              <div class="phone-view" id="viewReport">
+                <div class="report-hero-card">
+                  <span class="report-kicker">END-OF-DAY KHATA · GOVINDPURI</span>
+                  <div class="report-big-row">
+                    <div>
+                      <small>TOTAL EARNED</small>
+                      <strong id="reportTotalRevenue">₹0</strong>
+                    </div>
+                    <div>
+                      <small>TOP DEMAND</small>
+                      <strong id="reportTopItem">APPLES</strong>
+                    </div>
+                  </div>
+                  <p class="report-summary-line" id="reportSummaryLine">
+                    In Govindpuri today, the highest demand item was Apples.
+                  </p>
+                </div>
+
+                <div class="report-bars-card">
+                  <div class="report-bars-head">ITEM DEMAND BREAKDOWN</div>
+                  <div id="reportBarsContainer">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+
+                <div class="scale-card">
+                  <span class="scale-badge">NEXT PHASE · SCALABLE ARCHITECTURE</span>
+                  <strong>Street Carts → Normal Shops</strong>
+                  <p>Same voice + photo engine expands from pushcarts to kirana stores, market stalls, and daily inventory counters.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phone Bottom Navigation Tabs (Visual / Icon-First) -->
+            <div class="phone-tabbar" role="tablist" aria-label="Phone views">
+              <button type="button" class="phone-tab active" data-view="viewIntro"><span>🏠</span><small>Home</small></button>
+              <button type="button" class="phone-tab" data-view="viewScan"><span>📷</span><small>Scan</small></button>
+              <button type="button" class="phone-tab" data-view="viewCart"><span>🧺</span><small>Cart</small></button>
+              <button type="button" class="phone-tab" data-view="viewTranslator"><span>🌐</span><small>Translate</small></button>
+              <button type="button" class="phone-tab" data-view="viewReport"><span>📊</span><small>Report</small></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN: PPT PRESENTER CONTROL DECK -->
+        <aside class="presenter-column" id="presenterColumn" aria-label="Presenter Slide and Voice Controls">
+          <div class="ppt-card">
+            <div class="ppt-card-top">
+              <span class="ppt-slide-num" id="pptSlideNum">SLIDE 01 / 08</span>
+              <span class="ppt-mode-chip" id="pptModeChip">PPT DEMO MODE</span>
+            </div>
+
+            <h1 class="ppt-title" id="pptTitle">Meet PUKAR Copilot</h1>
+            <p class="ppt-subtitle" id="pptSubtitle">A voice-first personal assistant built for low-literacy street vendors — expandable to normal shops.</p>
+
+            <ul class="ppt-bullets" id="pptBullets">
+              <!-- Populated dynamically per slide -->
+            </ul>
+
+            <!-- Gemini Voice Audio Slot Card -->
+            <div class="gemini-audio-card">
+              <div class="gemini-audio-head">
+                <div>
+                  <span class="audio-kicker">GEMINI VOICE CLIP</span>
+                  <strong id="audioSlotFilename">audio/scene1_intro.mp3</strong>
+                </div>
+                <span class="audio-status-pill" id="audioStatusPill">READY (FALLBACK VOICE)</span>
+              </div>
+
+              <div class="audio-script-box" id="audioScriptBox">
+                "Meet Ramesh in Govindpuri..."
+              </div>
+
+              <div class="audio-controls-row">
+                <button type="button" class="button-primary-large" id="playGeminiClipBtn">
+                  ▶ PLAY GEMINI VOICE &amp; SYNC
+                </button>
+                <label class="button-secondary attach-clip-btn" title="Test any local audio file immediately">
+                  ATTACH CLIP
+                  <input type="file" id="attachAudioInput" accept="audio/*" hidden>
+                </label>
+              </div>
+              <div class="audio-sub-row" id="secondaryAudioRow" style="display:none;">
+                <button type="button" class="button-secondary" id="playSecondaryClipBtn">
+                  ▶ PLAY REPLY CLIP
+                </button>
+                <span id="secondaryClipName" class="secondary-clip-label"></span>
+              </div>
+            </div>
+
+            <!-- Slide-Specific Interactive Demo Actions -->
+            <div class="demo-actions-card">
+              <div class="demo-actions-head">LIVE DEMO ACTIONS FOR THIS SLIDE</div>
+              <div class="demo-actions-grid" id="slideActionsContainer">
+                <!-- Populated dynamically per slide -->
+              </div>
+            </div>
+
+            <!-- PPT Slide Footer Navigation -->
+            <div class="ppt-nav-footer">
+              <button type="button" class="button button-secondary" id="prevSlideBtn">← PREV SLIDE</button>
+              <div class="slide-dots" id="slideDots"></div>
+              <button type="button" class="button button-dark" id="nextSlideBtn">NEXT SLIDE <b>→</b></button>
+            </div>
+          </div>
+
+          <!-- Quick Activity Log (helps verify state during demo rehearsal) -->
+          <div class="activity-log-card">
+            <div class="activity-head">
+              <span>RECENT SALES &amp; VOICE EVENTS</span>
+              <strong id="activityCount">0 EVENTS</strong>
+            </div>
+            <div class="activity-list" id="activityList">
+              <div class="activity-empty">No sales logged yet. Step through Slides 02 → 08 to run the full demo.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="footer">
+        <span>PUKAR<span class="brand-dot">.</span> COPILOT</span>
+        <span>STREET VENDOR VOICE ASSISTANT DEMO · USE ← / → KEYS TO SWITCH SLIDES · H TO TOGGLE CLEAN VIEW</span>
+        <span>2026</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
