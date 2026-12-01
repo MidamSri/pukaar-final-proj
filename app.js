@@ -10,6 +10,7 @@
       tag: "हिंदी मोड · Voice First",
       shoutPrefix: "ताज़े",
       shoutSuffix: "ले लो",
+      currencyWord: "रुपये",
       perUnit: { kg: "किलो", doz: "दर्जन" },
       items: { apples: "सेब", bananas: "केले", tomatoes: "टमाटर", potatoes: "आलू" },
       saleInterrupt: "भैया, Mr. A ने 2 किलो सेब लिए — ₹80।",
@@ -27,6 +28,7 @@
       tag: "తెలుగు మోడ్ · Voice First",
       shoutPrefix: "తాజా",
       shoutSuffix: "తీసుకోండి",
+      currencyWord: "రూపాయలు",
       perUnit: { kg: "కిలో", doz: "డజను" },
       items: { apples: "యాపిల్స్", bananas: "అరటిపండ్లు", tomatoes: "టమాటాలు", potatoes: "బంగాళదుంపలు" },
       saleInterrupt: "అన్నా, Mr. A 2 కిలోల యాపిల్స్ తీసుకున్నారు — ₹80.",
@@ -44,6 +46,7 @@
       tag: "বাংলা মোড · Voice First",
       shoutPrefix: "তাজা",
       shoutSuffix: "নিয়ে যান",
+      currencyWord: "টাকা",
       perUnit: { kg: "কেজি", doz: "ডজন" },
       items: { apples: "আপেল", bananas: "কলা", tomatoes: "টমেটো", potatoes: "আলু" },
       saleInterrupt: "দাদা, Mr. A ২ কেজি আপেল নিয়েছেন — ₹৮০।",
@@ -61,6 +64,7 @@
       tag: "ਪੰਜਾਬੀ ਮੋਡ · Voice First",
       shoutPrefix: "ਤਾਜ਼ੇ",
       shoutSuffix: "ਲੈ ਲਓ",
+      currencyWord: "ਰੁਪਏ",
       perUnit: { kg: "ਕਿਲੋ", doz: "ਦਰਜਨ" },
       items: { apples: "ਸੇਬ", bananas: "ਕੇਲੇ", tomatoes: "ਟਮਾਟਰ", potatoes: "ਆਲੂ" },
       saleInterrupt: "ਭਾਜੀ, Mr. A ਨੇ 2 ਕਿਲੋ ਸੇਬ ਲਏ — ₹80।",
@@ -200,7 +204,7 @@
       onPlay: () => {
         ensureScanned();
         showPhoneView("viewCart");
-        startShouting();
+        startShouting({ suppressAudio: true });
       }
     },
     {
@@ -224,7 +228,7 @@
       onPlay: () => {
         ensureScanned();
         showPhoneView("viewCart");
-        logSale("apples", 2, "Mr. A");
+        logSale("apples", 2, "Mr. A", { keepAudio: true });
       }
     },
     {
@@ -248,7 +252,7 @@
       onPlay: () => {
         ensureScanned();
         showPhoneView("viewCart");
-        changePrice("apples", 50);
+        changePrice("apples", 50, { suppressAudio: true });
       }
     },
     {
@@ -271,7 +275,7 @@
       onPlay: () => {
         ensureScanned();
         showPhoneView("viewCart");
-        sellOutItem("apples");
+        sellOutItem("apples", { suppressAudio: true });
       }
     },
     {
@@ -443,7 +447,8 @@
     renderInventory();
     updateTranslatorText();
     if (state.isShouting) {
-      speakCurrentShoutLine(false);
+      stopCurrentAudio();
+      startShouting();
     }
   }
 
@@ -508,11 +513,33 @@
     return `${pack.shoutPrefix} ${itemName} ₹${item.price} ${unitName}, ${pack.shoutSuffix}! (${item.name} ₹${item.price}/${item.unit})`;
   }
 
-  function speakCurrentShoutLine(useTTS = false) {
+  function buildSpokenShoutLine(item) {
+    const pack = LANG_PACK[state.lang];
+    const itemName = pack.items[item.id] || item.name;
+    const unitName = pack.perUnit[item.unit] || item.unit;
+    const curr = pack.currencyWord || "rupees";
+    return `${pack.shoutPrefix} ${itemName} ${item.price} ${curr} ${unitName}, ${pack.shoutSuffix}!`;
+  }
+
+  function getShoutingClipForState() {
+    if (state.lang !== "hi") return null;
+    const apples = state.inventory.find((i) => i.id === "apples");
+    if (!apples) return "audio/scene3_shout.mp3";
+    if (apples.stock === 0) return "audio/scene6_soldout.mp3";
+    if (apples.price === 50) return "audio/scene5_price_confirm.mp3";
+    if (apples.price === 40) return "audio/scene3_shout.mp3";
+    return null;
+  }
+
+  function isAudioClipPlaying() {
+    return Boolean(state.activeAudio && !state.activeAudio.paused && !state.activeAudio.ended);
+  }
+
+  function speakCurrentShoutLine(useTTS = true) {
     const available = state.inventory.filter((item) => item.stock > 0);
     if (available.length === 0) {
       stopShouting("All items are sold out for today!");
-      return;
+      return null;
     }
     const item = available[state.shoutIndex % available.length];
     state.shoutIndex = (state.shoutIndex + 1) % available.length;
@@ -524,12 +551,13 @@
       card.classList.toggle("highlight", card.dataset.id === item.id);
     });
 
-    if (useTTS) {
-      speakBrowserVoice(line, state.lang);
+    if (useTTS && !isAudioClipPlaying()) {
+      speakBrowserVoice(buildSpokenShoutLine(item), state.lang);
     }
+    return item;
   }
 
-  function startShouting() {
+  function startShouting({ suppressAudio = false } = {}) {
     ensureScanned();
     const available = state.inventory.filter((i) => i.stock > 0);
     if (available.length === 0) {
@@ -546,17 +574,29 @@
     el.vfResumeRow.classList.add("hidden");
 
     if (state.shoutTimer) clearInterval(state.shoutTimer);
-    speakCurrentShoutLine(false);
+
+    const shoutClip = !suppressAudio ? getShoutingClipForState() : null;
+    const currentItem = speakCurrentShoutLine(!suppressAudio && !shoutClip);
+
+    if (shoutClip && currentItem) {
+      playClipWithFallback(shoutClip, buildSpokenShoutLine(currentItem));
+    }
+
     state.shoutTimer = setInterval(() => {
-      if (state.isShouting) speakCurrentShoutLine(false);
-    }, 3000);
+      if (state.isShouting) {
+        speakCurrentShoutLine(!isAudioClipPlaying());
+      }
+    }, 3400);
   }
 
-  function stopShouting(reasonText) {
+  function stopShouting(reasonText, { keepAudio = false } = {}) {
     state.isShouting = false;
     if (state.shoutTimer) {
       clearInterval(state.shoutTimer);
       state.shoutTimer = null;
+    }
+    if (!keepAudio) {
+      stopCurrentAudio();
     }
     el.pukarBroadcast.classList.remove("active");
     el.onAirBadge.textContent = "● PAUSED";
@@ -572,7 +612,7 @@
   // ---------------------------------------------------------------------------
   // Sale Interrupt, Price Change, Sold-Out Cancellation
   // ---------------------------------------------------------------------------
-  function logSale(itemId, qty, customerLabel = "Customer") {
+  function logSale(itemId, qty, customerLabel = "Customer", opts = {}) {
     ensureScanned();
     const item = state.inventory.find((i) => i.id === itemId);
     if (!item || item.stock <= 0) return;
@@ -587,7 +627,9 @@
     state.totalUnits += actualQty;
 
     const pack = LANG_PACK[state.lang];
-    stopShouting(`Paused to log sale: ${customerLabel} · ${actualQty} ${item.unit} ${item.name} (₹${amount})`);
+    stopShouting(`Paused to log sale: ${customerLabel} · ${actualQty} ${item.unit} ${item.name} (₹${amount})`, {
+      keepAudio: Boolean(opts.keepAudio)
+    });
 
     el.vfTag.textContent = "SALE LOGGED";
     el.vfText.textContent = `${pack.saleInterrupt} → ${pack.saleConfirm(item.name, actualQty, item.unit, amount)}`;
@@ -602,7 +644,7 @@
     }
   }
 
-  function sellOutItem(itemId) {
+  function sellOutItem(itemId, opts = {}) {
     ensureScanned();
     const item = state.inventory.find((i) => i.id === itemId);
     if (!item) return;
@@ -621,7 +663,7 @@
 
     handleItemSoldOut(item);
     renderInventory();
-    startShouting();
+    startShouting({ suppressAudio: Boolean(opts.suppressAudio) });
   }
 
   function handleItemSoldOut(item) {
@@ -632,7 +674,7 @@
     logActivity(`${item.name} hit 0 ${item.unit} — stopped calling ${item.name}`, "SOLD OUT");
   }
 
-  function changePrice(itemId, newPrice) {
+  function changePrice(itemId, newPrice, opts = {}) {
     ensureScanned();
     const item = state.inventory.find((i) => i.id === itemId);
     if (!item) return;
@@ -650,7 +692,7 @@
 
     renderInventory();
     updateTranslatorText();
-    startShouting();
+    startShouting({ suppressAudio: Boolean(opts.suppressAudio) });
     logActivity(`${item.name} price updated ₹${oldPrice} → ₹${newPrice}/${item.unit}`, `₹${newPrice}/${item.unit}`);
   }
 
@@ -817,11 +859,14 @@
 
   function speakBrowserVoice(text, langCode = "en") {
     if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     const map = { hi: "hi-IN", te: "te-IN", bn: "bn-IN", pa: "pa-IN", en: "en-IN" };
     utter.lang = map[langCode] || "en-IN";
     utter.rate = 1.02;
-    window.speechSynthesis.speak(utter);
+    setTimeout(() => {
+      window.speechSynthesis.speak(utter);
+    }, 40);
   }
 
   async function playClipWithFallback(clipPath, fallbackText, nextClipPath = null) {
