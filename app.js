@@ -356,7 +356,9 @@
     totalRevenue: 0,
     totalUnits: 0,
     attachedClips: {}, // clipKey -> objectURL
-    activeAudio: null
+    activeAudio: null,
+    audioToken: 0,
+    audioChainTimer: null
   };
 
   // ---------------------------------------------------------------------------
@@ -531,29 +533,30 @@
     return `${pack.shoutPrefix} ${itemName} ₹${item.price} ${unitName}, ${pack.shoutSuffix}! (${item.name} ₹${item.price}/${item.unit})`;
   }
 
-  function buildSpokenShoutLine(item) {
-    const pack = LANG_PACK[state.lang];
-    const itemName = pack.items[item.id] || item.name;
-    const unitName = pack.perUnit[item.unit] || item.unit;
-    const curr = pack.currencyWord || "rupees";
-    return `${pack.shoutPrefix} ${itemName} ${item.price} ${curr} ${unitName}, ${pack.shoutSuffix}!`;
+  function getLocalizedClip(clipPath) {
+    if (state.lang === "te") {
+      const teMap = {
+        "audio/scene3_shout.mp3": "audio/scene3_shout_te.mp3",
+        "audio/scene4_sale_confirm.mp3": "audio/scene4_sale_confirm_te.mp3",
+        "audio/scene5_price_confirm.mp3": "audio/scene5_price_confirm_te.mp3",
+        "audio/scene6_soldout.mp3": "audio/scene6_soldout_te.mp3"
+      };
+      if (teMap[clipPath]) return teMap[clipPath];
+    }
+    return clipPath;
   }
 
   function getShoutingClipForState() {
-    if (state.lang !== "hi") return null;
     const apples = state.inventory.find((i) => i.id === "apples");
-    if (!apples) return "audio/scene3_shout.mp3";
-    if (apples.stock === 0) return "audio/scene6_soldout.mp3";
-    if (apples.price === 50) return "audio/scene5_price_confirm.mp3";
-    if (apples.price === 40) return "audio/scene3_shout.mp3";
-    return null;
+    let baseClip = "audio/scene3_shout.mp3";
+    if (apples) {
+      if (apples.stock === 0) baseClip = "audio/scene6_soldout.mp3";
+      else if (apples.price === 50) baseClip = "audio/scene5_price_confirm.mp3";
+    }
+    return getLocalizedClip(baseClip);
   }
 
-  function isAudioClipPlaying() {
-    return Boolean(state.activeAudio && !state.activeAudio.paused && !state.activeAudio.ended);
-  }
-
-  function speakCurrentShoutLine(useTTS = true) {
+  function updateShoutBannerVisualOnly() {
     const available = state.inventory.filter((item) => item.stock > 0);
     if (available.length === 0) {
       stopShouting("All items are sold out for today!");
@@ -568,10 +571,6 @@
     document.querySelectorAll(".item-card").forEach((card) => {
       card.classList.toggle("highlight", card.dataset.id === item.id);
     });
-
-    if (useTTS && !isAudioClipPlaying()) {
-      speakBrowserVoice(buildSpokenShoutLine(item), state.lang);
-    }
     return item;
   }
 
@@ -592,17 +591,15 @@
     el.vfResumeRow.classList.add("hidden");
 
     if (state.shoutTimer) clearInterval(state.shoutTimer);
+    updateShoutBannerVisualOnly();
 
-    const shoutClip = !suppressAudio ? getShoutingClipForState() : null;
-    const currentItem = speakCurrentShoutLine(!suppressAudio && !shoutClip);
-
-    if (shoutClip && currentItem) {
-      playClipWithFallback(shoutClip, buildSpokenShoutLine(currentItem));
+    if (!suppressAudio) {
+      playGeminiClip(getShoutingClipForState(), { loopWhileShouting: true });
     }
 
     state.shoutTimer = setInterval(() => {
       if (state.isShouting) {
-        speakCurrentShoutLine(!isAudioClipPlaying());
+        updateShoutBannerVisualOnly();
       }
     }, 3400);
   }
@@ -743,7 +740,6 @@
     ensureScanned();
     el.vendorReplyBubble.classList.remove("hidden");
     const apple = state.inventory.find((i) => i.id === "apples");
-    const price = apple ? apple.price : 50;
     if (apple && apple.stock > 0) {
       const qty = Math.min(2, apple.stock);
       const amount = qty * apple.price;
@@ -759,18 +755,7 @@
     } else {
       logActivity("Translated inquiry answered (Apples sold out; offered Bananas)", "TRANSLATED");
     }
-    const custLang = state.customerLang || "te";
-    const replyMap = {
-      te: `కిలో ${price} రూపాయలు, ఇదిగోండి రెండు కిలోలు — మొత్తం ${price * 2} రూపాయలు!`,
-      bn: `কেজি ${price} টাকা, এই নিন দুই কেজি — মোট ${price * 2} টাকা!`,
-      pa: `ਕਿਲੋ ${price} ਰੁਪਏ, ਆਹ ਲਓ ਦੋ ਕਿਲੋ — ਕੁੱਲ ${price * 2} ਰੁਪਏ!`,
-      en: `${price} rupees per kilo, here is 2 kilos — ${price * 2} rupees total!`
-    };
-    if (custLang === "te") {
-      playClipWithFallback("audio/scene7_translate_to_customer.mp3", replyMap.te, null, "te");
-    } else {
-      speakBrowserVoice(replyMap[custLang] || replyMap.te, custLang);
-    }
+    playGeminiClip("audio/scene7_translate_to_customer.mp3");
   }
 
   // ---------------------------------------------------------------------------
@@ -876,54 +861,70 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Gemini Voice Audio Playback (Local File -> Attached Clip -> Browser Voice Fallback)
+  // Gemini-Only Voice Audio Playback (Strict Single-Channel, Zero Browser TTS)
   // ---------------------------------------------------------------------------
   function stopCurrentAudio() {
+    state.audioToken += 1;
+    if (state.audioChainTimer) {
+      clearTimeout(state.audioChainTimer);
+      state.audioChainTimer = null;
+    }
     if (state.activeAudio) {
+      state.activeAudio.onended = null;
+      state.activeAudio.onerror = null;
       state.activeAudio.pause();
+      state.activeAudio.src = "";
       state.activeAudio = null;
     }
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
   }
 
-  function speakBrowserVoice(text, langCode = "en") {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    const map = { hi: "hi-IN", te: "te-IN", bn: "bn-IN", pa: "pa-IN", en: "en-IN" };
-    utter.lang = map[langCode] || "en-IN";
-    utter.rate = 1.02;
-    setTimeout(() => {
-      window.speechSynthesis.speak(utter);
-    }, 40);
-  }
-
-  async function playClipWithFallback(clipPath, fallbackText, nextClipPath = null, fallbackLang = "hi") {
+  async function playGeminiClip(clipPath, { nextClip = null, loopWhileShouting = false } = {}) {
     stopCurrentAudio();
-    const src = state.attachedClips[clipPath] || clipPath;
+    const myToken = state.audioToken;
+    const resolvedPath = getLocalizedClip(clipPath);
+    const src = state.attachedClips[clipPath] || state.attachedClips[resolvedPath] || resolvedPath;
+
+    const audio = new Audio(src);
+    audio.preload = "auto";
+    state.activeAudio = audio;
+
+    audio.onended = () => {
+      if (myToken !== state.audioToken) return;
+      state.activeAudio = null;
+
+      if (nextClip) {
+        el.audioStatusPill.textContent = "PLAYING TRANSLATION";
+        state.audioChainTimer = setTimeout(() => {
+          if (myToken === state.audioToken) {
+            playGeminiClip(nextClip);
+          }
+        }, 350);
+      } else if (loopWhileShouting && state.isShouting) {
+        el.audioStatusPill.textContent = "SHOUTING (GEMINI VOICE)";
+        state.audioChainTimer = setTimeout(() => {
+          if (myToken === state.audioToken && state.isShouting) {
+            playGeminiClip(getShoutingClipForState(), { loopWhileShouting: true });
+          }
+        }, 700);
+      } else {
+        el.audioStatusPill.textContent = "GEMINI CLIP FINISHED";
+      }
+    };
+
+    audio.onerror = () => {
+      if (myToken !== state.audioToken) return;
+      el.audioStatusPill.textContent = "AUDIO FILE ERROR";
+    };
 
     try {
-      const audio = new Audio(src);
-      state.activeAudio = audio;
       await audio.play();
-      el.audioStatusPill.textContent = "PLAYING GEMINI CLIP";
-      audio.onended = () => {
-        if (nextClipPath) {
-          el.audioStatusPill.textContent = "PLAYING TRANSLATION";
-          setTimeout(() => {
-            if (state.activeAudio === audio || state.activeAudio === null) {
-              playClipWithFallback(nextClipPath, fallbackText, null, fallbackLang);
-            }
-          }, 350);
-        } else {
-          el.audioStatusPill.textContent = "CLIP FINISHED";
-        }
-      };
+      if (myToken === state.audioToken) {
+        el.audioStatusPill.textContent = "PLAYING GEMINI VOICE";
+      }
     } catch (_err) {
-      el.audioStatusPill.textContent = "BROWSER VOICE PREVIEW";
-      speakBrowserVoice(fallbackText, fallbackLang);
+      if (myToken === state.audioToken) {
+        el.audioStatusPill.textContent = "TAP TO PLAY GEMINI VOICE";
+      }
     }
   }
 
@@ -932,6 +933,7 @@
   // ---------------------------------------------------------------------------
   function goToSlide(index) {
     resetMicButtonUI();
+    stopShouting(null);
     const clamped = Math.max(0, Math.min(SLIDES.length - 1, index));
     state.currentSlide = clamped;
     const slide = SLIDES[clamped];
@@ -1138,16 +1140,16 @@
       startShouting();
     } else if (slide.id === 4) {
       changePrice("apples", 50, { suppressAudio: true });
-      playClipWithFallback("audio/scene5_price_confirm.mp3", SLIDES[4].script, null, "hi");
+      playGeminiClip("audio/scene5_price_confirm.mp3", { loopWhileShouting: true });
     } else if (slide.id === 5) {
       sellOutItem("apples", { suppressAudio: true });
-      playClipWithFallback("audio/scene6_soldout.mp3", SLIDES[5].script, null, "hi");
+      playGeminiClip("audio/scene6_soldout.mp3", { loopWhileShouting: true });
     } else if (slide.id === 7) {
       openReportView();
-      playClipWithFallback("audio/scene8_eod_report.mp3", SLIDES[7].script, null, "hi");
+      playGeminiClip("audio/scene8_eod_report.mp3");
     } else {
       logSale("apples", 2, "Mr. A", { keepAudio: true });
-      playClipWithFallback("audio/scene4_sale_confirm.mp3", SLIDES[3].script, null, "hi");
+      playGeminiClip("audio/scene4_sale_confirm.mp3");
     }
   });
 
@@ -1162,13 +1164,17 @@
   el.playGeminiClipBtn.addEventListener("click", () => {
     const slide = SLIDES[state.currentSlide];
     if (typeof slide.onPlay === "function") slide.onPlay();
-    playClipWithFallback(slide.primaryClip, slide.script, slide.secondaryClip || null);
+    const shouldLoop = slide.id === 2 || slide.id === 4 || slide.id === 5;
+    playGeminiClip(slide.primaryClip, {
+      nextClip: slide.secondaryClip || null,
+      loopWhileShouting: shouldLoop
+    });
   });
 
   el.playSecondaryClipBtn.addEventListener("click", () => {
     const slide = SLIDES[state.currentSlide];
     if (slide.secondaryClip) {
-      playClipWithFallback(slide.secondaryClip, slide.script);
+      playGeminiClip(slide.secondaryClip);
     }
   });
 
